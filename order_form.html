@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0A0A0A;
+    --white: #FAFAFA;
+    --accent: #FF3B3B;
+    --accent2: #FF8C00;
+    --gray: #888;
+    --light: #F0EFED;
+    --border: #E0DDD8;
+    --card: #FFFFFF;
+    --green: #00C853;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    min-height: 100vh;
+    color: var(--black);
+  }
+
+  /* Header */
+  .header {
+    background: var(--black);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--white);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .header-tag {
+    background: var(--accent);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--black);
+    padding: 28px 24px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'ORDER';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Syne', sans-serif;
+    font-size: 5rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: -0.02em;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .hero-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    color: #999;
+    line-height: 1.5;
+  }
+
+  /* Progress */
+  .progress-bar {
+    background: #1A1A1A;
+    height: 3px;
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Steps */
+  .steps-nav {
+    background: var(--black);
+    padding: 14px 24px;
+    display: flex;
+    gap: 0;
+  }
+
+  .step-dot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+
+  .step-dot.active { opacity: 1; }
+  .step-dot.done { opacity: 0.7; }
+
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #666;
+    transition: all 0.3s;
+  }
+
+  .step-dot.active .step-circle {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+  }
+
+  .step-dot.done .step-circle {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+  }
+
+  .step-label {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .step-dot.active .step-label { color: var(--accent); }
+  .step-dot.done .step-label { color: var(--green); }
+
+  /* Form */
+  .form-body {
+    padding: 24px 16px 100px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: slideIn 0.3s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title span {
+    width: 32px;
+    height: 32px;
+    background: var(--black);
+    color: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  /* Field */
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+
+  .field label .req { color: var(--accent); }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--black);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--black);
+  }
+
+  .field input.error, .field select.error { border-color: var(--accent); }
+  .field input::placeholder { color: #CCC; font-weight: 400; }
+
+  .field-error {
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-top: 5px;
+    display: none;
+  }
+  .field.show-err .field-error { display: block; }
+  .field.show-err input, .field.show-err select { border-color: var(--accent); }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Size Grid */
+  .size-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .size-btn {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 6px;
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--black);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .size-btn:hover { border-color: #999; }
+  .size-btn.selected {
+    background: var(--black);
+    border-color: var(--black);
+    color: white;
+  }
+
+  .size-error {
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-top: 5px;
+    display: none;
+  }
+  .size-error.show { display: block; }
+
+  /* Quantity */
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+  }
+
+  .qty-btn {
+    width: 46px;
+    height: 46px;
+    background: var(--light);
+    border: none;
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: var(--black);
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-btn:hover { background: #E0DEDB; }
+
+  .qty-val {
+    width: 52px;
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--black);
+    border: none;
+    background: white;
+    outline: none;
+  }
+
+  /* Product search */
+  .product-input-wrap {
+    position: relative;
+  }
+
+  .product-input-wrap input {
+    padding-left: 40px;
+  }
+
+  .product-input-wrap .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #CCC;
+  }
+
+  /* Navigation buttons */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .btn-back {
+    flex: 0 0 52px;
+    height: 52px;
+    background: var(--light);
+    border: none;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .btn-back:hover { background: #E0DEDB; }
+
+  .btn-next {
+    flex: 1;
+    height: 52px;
+    background: var(--black);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-next:active { transform: scale(0.98); }
+
+  .btn-next.submit-btn {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    box-shadow: 0 6px 20px rgba(37,211,102,0.35);
+  }
+
+  /* Order Summary Card */
+  .summary-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .summary-header {
+    background: var(--black);
+    padding: 14px 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: white;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-key {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray);
+    flex-shrink: 0;
+    min-width: 90px;
+  }
+
+  .summary-val {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--black);
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  /* Success screen */
+  #success-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 24px 100px;
+    text-align: center;
+    gap: 18px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .success-ring {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin-bottom: 4px;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0) rotate(-180deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .success-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .success-sub {
+    font-size: 0.88rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .wa-send-btn {
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(37,211,102,0.35);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(37,211,102,0.35); }
+    50% { box-shadow: 0 8px 32px rgba(37,211,102,0.55); }
+  }
+
+  .copy-link-btn {
+    background: var(--light);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--black);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  @media (max-width: 360px) {
+    .size-grid { grid-template-columns: repeat(4, 1fr); }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">🛍️ Place Order</div>
+  <div class="header-tag">Live</div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Quick & Easy</div>
+  <div class="hero-title">Order in<br>3 Simple Steps</div>
+  <div class="hero-sub">Fill your details, we'll confirm on WhatsApp 📲</div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="steps-nav">
+  <div class="step-dot active" id="sd1">
+    <div class="step-circle">1</div>
+    <div class="step-label">Product</div>
+  </div>
+  <div class="step-dot" id="sd2">
+    <div class="step-circle">2</div>
+    <div class="step-label">Details</div>
+  </div>
+  <div class="step-dot" id="sd3">
+    <div class="step-circle">3</div>
+    <div class="step-label">Address</div>
+  </div>
+</div>
+
+<div class="form-body" id="form-body">
+
+  <!-- STEP 1: Product -->
+  <div class="section active" id="step1">
+    <div class="section-title">
+      <span>1</span> Product Info
+    </div>
+
+    <div class="field" id="f-product">
+      <label>Product Name <span class="req">*</span></label>
+      <div class="product-input-wrap">
+        <svg class="search-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="product" placeholder="e.g. Oversized Pant, Black Hoodie...">
+      </div>
+      <div class="field-error">Product naam likhna zaroori hai</div>
+    </div>
+
+    <div class="field">
+      <label>Size <span class="req">*</span></label>
+      <div class="size-grid">
+        <div class="size-btn" onclick="selectSize(this)">XS</div>
+        <div class="size-btn" onclick="selectSize(this)">S</div>
+        <div class="size-btn" onclick="selectSize(this)">M</div>
+        <div class="size-btn" onclick="selectSize(this)">L</div>
+        <div class="size-btn" onclick="selectSize(this)">XL</div>
+        <div class="size-btn" onclick="selectSize(this)">XXL</div>
+        <div class="size-btn" onclick="selectSize(this)">3XL</div>
+        <div class="size-btn" onclick="selectSize(this, true)">Free</div>
+      </div>
+      <div class="size-error" id="size-error">Size select karna zaroori hai</div>
+    </div>
+
+    <div class="field">
+      <label>Quantity <span class="req">*</span></label>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <input class="qty-val" type="number" id="qty" value="1" min="1" max="10" readonly>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Color / Variant <span style="color:#CCC;font-weight:400;text-transform:none">(optional)</span></label>
+      <input type="text" id="color" placeholder="e.g. Black, Navy Blue, White...">
+    </div>
+  </div>
+
+  <!-- STEP 2: Personal Details -->
+  <div class="section" id="step2">
+    <div class="section-title">
+      <span>2</span> Your Details
+    </div>
+
+    <div class="field" id="f-name">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="Apna poora naam likhein" autocomplete="name">
+      <div class="field-error">Naam zaroori hai</div>
+    </div>
+
+    <div class="field" id="f-phone">
+      <label>WhatsApp Number <span class="req">*</span></label>
+      <input type="tel" id="phone" placeholder="+91 XXXXXXXXXX" autocomplete="tel">
+      <div class="field-error">Valid number daalna zaroori hai</div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Address -->
+  <div class="section" id="step3">
+    <div class="section-title">
+      <span>3</span> Delivery Address
+    </div>
+
+    <div class="field" id="f-house">
+      <label>House No. / Building <span class="req">*</span></label>
+      <input type="text" id="house" placeholder="e.g. 230, Sunrise Apartments" autocomplete="address-line1">
+      <div class="field-error">Yeh field zaroori hai</div>
+    </div>
+
+    <div class="field" id="f-road">
+      <label>Road / Area / Colony <span class="req">*</span></label>
+      <input type="text" id="road" placeholder="e.g. MG Road, Green Park" autocomplete="address-line2">
+      <div class="field-error">Yeh field zaroori hai</div>
+    </div>
+
+    <div class="row2">
+      <div class="field" id="f-pin">
+        <label>Pincode <span class="req">*</span></label>
+        <input type="tel" id="pin" placeholder="6 digits" maxlength="6" autocomplete="postal-code">
+        <div class="field-error">Valid pincode daalo</div>
+      </div>
+      <div class="field" id="f-city">
+        <label>City <span class="req">*</span></label>
+        <input type="text" id="city" placeholder="City" autocomplete="address-level2">
+        <div class="field-error">City zaroori hai</div>
+      </div>
+    </div>
+
+    <div class="field" id="f-state">
+      <label>State <span class="req">*</span></label>
+      <select id="state" onchange="this.style.color = this.value ? '#0A0A0A' : ''">
+        <option value="" style="color:#CCC">— State chunein —</option>
+        <option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+        <option>Assam</option><option>Bihar</option><option>Chhattisgarh</option>
+        <option>Goa</option><option>Gujarat</option><option>Haryana</option>
+        <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+        <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+        <option>Manipur</option><option>Meghalaya</option><option>Mizoram</option>
+        <option>Nagaland</option><option>Odisha</option><option>Punjab</option>
+        <option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option>
+        <option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option>
+        <option>Uttarakhand</option><option>West Bengal</option>
+        <option>Delhi</option><option>Jammu & Kashmir</option><option>Ladakh</option>
+        <option>Chandigarh</option><option>Puducherry</option>
+      </select>
+      <div class="field-error">State chunna zaroori hai</div>
+    </div>
+
+    <div class="field">
+      <label>Nearby Landmark <span style="color:#CCC;font-weight:400;text-transform:none">(optional)</span></label>
+      <input type="text" id="landmark" placeholder="e.g. Near City Mall, Opp. Apollo Hospital">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Review Summary -->
+    <div class="summary-card" id="review-summary"></div>
+  </div>
+
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar" id="nav-bar">
+  <button class="btn-back" id="btn-back" onclick="goBack()" style="display:none;">←</button>
+  <button class="btn-next" id="btn-next" onclick="goNext()">
+    Next Step →
+  </button>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-screen">
+  <div class="success-ring">
+    <svg width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+  <div class="success-title">Order Placed!<br>🎉</div>
+  <div class="success-sub">Aapka order receive ho gaya.<br>Niche button dabake WhatsApp pe confirm karo!</div>
+
+  <div class="summary-card" id="final-summary" style="width:100%;max-width:400px;text-align:left;"></div>
+
+  <button class="wa-send-btn" onclick="sendWhatsApp()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Confirm on WhatsApp
+  </button>
+
+  <button class="copy-link-btn" onclick="copyOrder()">
+    📋 Copy Order Details
+  </button>
+</div>
+
+<script>
+  let currentStep = 1;
+  let selectedSize = '';
+  let orderData = {};
+
+  function updateUI() {
+    // Progress
+    document.getElementById('progress').style.width = ((currentStep / 3) * 100) + '%';
+
+    // Step dots
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('sd' + i);
+      dot.classList.remove('active', 'done');
+      if (i === currentStep) dot.classList.add('active');
+      else if (i < currentStep) dot.classList.add('done');
+    }
+
+    // Sections
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + currentStep).classList.add('active');
+
+    // Back button
+    document.getElementById('btn-back').style.display = currentStep > 1 ? 'flex' : 'none';
+
+    // Next button
+    const btn = document.getElementById('btn-next');
+    if (currentStep === 3) {
+      btn.textContent = '';
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Place Order`;
+      btn.classList.add('submit-btn');
+    } else {
+      btn.innerHTML = 'Next Step →';
+      btn.classList.remove('submit-btn');
+    }
+
+    // Build review summary on step 3
+    if (currentStep === 3) buildReview();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectSize(el, isFree) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedSize = el.textContent;
+    document.getElementById('size-error').classList.remove('show');
+  }
+
+  function changeQty(delta) {
+    const inp = document.getElementById('qty');
+    let val = parseInt(inp.value) + delta;
+    if (val < 1) val = 1;
+    if (val > 10) val = 10;
+    inp.value = val;
+  }
+
+  function validate(id, condition) {
+    const f = document.getElementById('f-' + id);
+    if (!f) return condition;
+    if (!condition) { f.classList.add('show-err'); return false; }
+    f.classList.remove('show-err'); return true;
+  }
+
+  function goNext() {
+    let ok = true;
+
+    if (currentStep === 1) {
+      ok = validate('product', document.getElementById('product').value.trim().length > 0) && ok;
+      if (!selectedSize) {
+        document.getElementById('size-error').classList.add('show');
+        ok = false;
+      }
+    }
+
+    if (currentStep === 2) {
+      ok = validate('name', document.getElementById('name').value.trim().length > 1) && ok;
+      ok = validate('phone', /^[\d\s\+\-]{7,15}$/.test(document.getElementById('phone').value.trim())) && ok;
+    }
+
+    if (currentStep === 3) {
+      ok = validate('house', document.getElementById('house').value.trim().length > 0) && ok;
+      ok = validate('road', document.getElementById('road').value.trim().length > 0) && ok;
+      ok = validate('pin', /^\d{6}$/.test(document.getElementById('pin').value.trim())) && ok;
+      ok = validate('city', document.getElementById('city').value.trim().length > 0) && ok;
+      ok = validate('state', document.getElementById('state').value !== '') && ok;
+
+      if (ok) { submitOrder(); return; }
+    }
+
+    if (!ok) return;
+    currentStep++;
+    updateUI();
+  }
+
+  function goBack() {
+    if (currentStep > 1) { currentStep--; updateUI(); }
+  }
+
+  function buildReview() {
+    const product = document.getElementById('product').value.trim();
+    const color = document.getElementById('color').value.trim();
+    const qty = document.getElementById('qty').value;
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    const rows = [
+      ['Product', product],
+      ['Size', selectedSize],
+      ['Quantity', qty],
+      ...(color ? [['Color', color]] : []),
+      ['Name', name || '—'],
+      ['Contact', phone || '—'],
+    ];
+
+    document.getElementById('review-summary').innerHTML =
+      '<div class="summary-header">📋 Order Review</div>' +
+      rows.map(([k,v]) => `<div class="summary-row"><div class="summary-key">${k}</div><div class="summary-val">${v}</div></div>`).join('');
+  }
+
+  function submitOrder() {
+    orderData = {
+      product: document.getElementById('product').value.trim(),
+      size: selectedSize,
+      qty: document.getElementById('qty').value,
+      color: document.getElementById('color').value.trim(),
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      house: document.getElementById('house').value.trim(),
+      road: document.getElementById('road').value.trim(),
+      pin: document.getElementById('pin').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      state: document.getElementById('state').value,
+      landmark: document.getElementById('landmark').value.trim(),
+    };
+
+    // Final summary
+    const rows = [
+      ['🛍️ Product', orderData.product],
+      ['📏 Size', orderData.size],
+      ['🔢 Quantity', orderData.qty],
+      ...(orderData.color ? [['🎨 Color', orderData.color]] : []),
+      ['👤 Name', orderData.name],
+      ['📞 Contact', orderData.phone],
+      ['🏠 Address', `${orderData.house}, ${orderData.road}`],
+      ['📍 City/State', `${orderData.city}, ${orderData.state} - ${orderData.pin}`],
+      ...(orderData.landmark ? [['📌 Landmark', orderData.landmark]] : []),
+    ];
+
+    document.getElementById('final-summary').innerHTML =
+      '<div class="summary-header">✅ Order Confirmed</div>' +
+      rows.map(([k,v]) => `<div class="summary-row"><div class="summary-key">${k}</div><div class="summary-val">${v}</div></div>`).join('');
+
+    // Hide form, show success
+    document.getElementById('form-body').style.display = 'none';
+    document.getElementById('nav-bar').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'flex';
+
+    // Build WhatsApp message
+    window._waMsg = `🛍️ *NEW ORDER RECEIVED!*\n\n` +
+      `*Product:* ${orderData.product}\n` +
+      `*Size:* ${orderData.size}\n` +
+      `*Qty:* ${orderData.qty}\n` +
+      (orderData.color ? `*Color:* ${orderData.color}\n` : '') +
+      `\n👤 *Customer Details*\n` +
+      `*Name:* ${orderData.name}\n` +
+      `*Phone:* ${orderData.phone}\n` +
+      `\n📍 *Delivery Address*\n` +
+      `${orderData.house}, ${orderData.road}\n` +
+      `${orderData.city}, ${orderData.state}\n` +
+      `Pincode: ${orderData.pin}\n` +
+      (orderData.landmark ? `Landmark: ${orderData.landmark}` : '');
+
+    // Auto open WhatsApp
+    setTimeout(() => sendWhatsApp(), 1000);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function sendWhatsApp() {
+    const waNumber = '919635520026';
+    const waURL = `https://wa.me/${waNumber}?text=${encodeURIComponent(window._waMsg)}`;
+    window.open(waURL, '_blank');
+  }
+
+  function copyOrder() {
+    navigator.clipboard.writeText(window._waMsg || '').then(() => {
+      const btn = document.querySelector('.copy-link-btn');
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => { btn.textContent = '📋 Copy Order Details'; }, 2000);
+    });
+  }
+
+  // Pincode — numbers only
+  document.getElementById('pin').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '');
+  });
+</script>
+</body>
+</html>
